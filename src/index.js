@@ -20,7 +20,8 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET") {
-      if (url.pathname === "/health") return json({ ok: true });
+      if (url.pathname === "/health")
+        return json({ ok: true, publicKeyOk: /^[0-9a-f]{64}$/i.test((env.DISCORD_PUBLIC_KEY ?? "").trim()), botToken: !!env.DISCORD_BOT_TOKEN });
       return new Response(page, { headers: { "content-type": "text/html;charset=utf-8" } });
     }
 
