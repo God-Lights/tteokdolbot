@@ -1,0 +1,49 @@
+// 슬래시 커맨드 정의 + 핸들러. 새 기능은 여기에 추가.
+const EPHEMERAL = 64;
+const reply = (content, flags = 0) => ({ type: 4, data: { content, flags } });
+const embed = (e, flags = 0) => ({ type: 4, data: { embeds: [e], flags } });
+
+export const commands = [
+  {
+    name: "핑",
+    description: "턱돌이봇이 살아있는지 확인해요",
+    handler: () => reply("🍡 턱돌이 출동! 퐁!"),
+  },
+  {
+    name: "도움말",
+    description: "턱돌이봇 사용법",
+    handler: () =>
+      embed(
+        {
+          title: "🍡 턱돌이봇 — JUST HEROES",
+          description: commandsList(),
+          color: 0xf5a623,
+        },
+        EPHEMERAL,
+      ),
+  },
+  {
+    name: "서버정보",
+    description: "이 서버 정보를 보여줘요",
+    handler: (i) =>
+      embed({
+        title: "JUST HEROES 서버 정보",
+        fields: [
+          { name: "서버 ID", value: i.guild_id ?? "DM", inline: true },
+          { name: "요청자", value: `<@${(i.member?.user ?? i.user).id}>`, inline: true },
+        ],
+        color: 0xf5a623,
+      }),
+  },
+];
+
+function commandsList() {
+  return commands.map((c) => `**/${c.name}** — ${c.description}`).join("\n");
+}
+
+export const commandMap = new Map(commands.map((c) => [c.name, c]));
+export const commandJSON = commands.map(({ name, description }) => ({
+  name,
+  description,
+  type: 1,
+}));

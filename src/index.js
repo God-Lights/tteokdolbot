@@ -1,0 +1,49 @@
+import { verifyDiscord } from "./verify.js";
+import { commandMap } from "./commands.js";
+import { runScoreboard } from "./scheduled.js";
+
+const json = (obj, init) =>
+  new Response(JSON.stringify(obj), {
+    ...init,
+    headers: { "content-type": "application/json" },
+  });
+
+const page = `<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>턱돌이봇 · JUST HEROES</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1e1f22;color:#f2f3f5;font-family:system-ui,sans-serif;text-align:center}
+h1{font-size:2.5rem;margin:.2em}p{color:#b5bac1}</style>
+<div><div style="font-size:4rem">🍡</div><h1>턱돌이봇</h1><p>JUST HEROES 디스코드 봇</p></div></html>`;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "GET") {
+      if (url.pathname === "/health") return json({ ok: true });
+      return new Response(page, { headers: { "content-type": "text/html;charset=utf-8" } });
+    }
+
+    // Discord Interactions Endpoint URL: https://tteokdolbot.officialgl.com/interactions
+    if (request.method === "POST" && url.pathname === "/interactions") {
+      const body = await request.text();
+      if (!(await verifyDiscord(request, body, env.DISCORD_PUBLIC_KEY))) {
+        return new Response("invalid signature", { status: 401 });
+      }
+      const i = JSON.parse(body);
+      if (i.type === 1) return json({ type: 1 }); // PING
+      if (i.type === 2) {
+        const cmd = commandMap.get(i.data.name);
+        if (cmd) return json(await cmd.handler(i, env));
+        return json({ type: 4, data: { content: "알 수 없는 명령이에요.", flags: 64 } });
+      }
+      return new Response("unsupported", { status: 400 });
+    }
+
+    return new Response("Not found", { status: 404 });
+  },
+  // Cron: 매분 키움 경기 상태 확인 → 메시지 생성/편집
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(runScoreboard(env));
+  },
+};
