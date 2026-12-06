@@ -1,3 +1,5 @@
+import { publishNews } from "./news.js";
+
 // 슬래시 커맨드 정의 + 핸들러. 새 기능은 여기에 추가.
 const EPHEMERAL = 64;
 const reply = (content, flags = 0) => ({ type: 4, data: { content, flags } });
@@ -23,6 +25,15 @@ export const commands = [
       ),
   },
   {
+    name: "게시",
+    description: "뉴스 링크를 일일 야구뉴스 채널에 게시해요 (히어로니저 전용)",
+    options: [{ type: 3, name: "링크", description: "뉴스 링크", required: true }],
+    handler: (i, env, ctx) => {
+      ctx.waitUntil(publishNews(i, env)); // 3초 제한 → 지연 응답(나만 보기) 후 처리
+      return { type: 5, data: { flags: EPHEMERAL } };
+    },
+  },
+  {
     name: "서버정보",
     description: "이 서버 정보를 보여줘요",
     handler: (i) =>
@@ -42,8 +53,9 @@ function commandsList() {
 }
 
 export const commandMap = new Map(commands.map((c) => [c.name, c]));
-export const commandJSON = commands.map(({ name, description }) => ({
+export const commandJSON = commands.map(({ name, description, options }) => ({
   name,
   description,
   type: 1,
+  ...(options && { options }),
 }));

@@ -30,3 +30,6 @@ GitHub → Settings → Secrets and variables → Actions에 등록:
 
 ## 채널 권한 (봇 전용)
 `scripts/setup-channel.mjs`가 배포 때마다 키움 경기 채널과 일일 야구뉴스 채널(`1579030313483370590`)에 적용: `@everyone`은 글쓰기·스레드·반응 추가 불가(기존 이모지 클릭만 가능), 봇만 글쓰기·반응 추가. 관리자 권한이나 채널별 역할 예외가 있으면 그 사용자는 제한을 우회할 수 있음.
+
+## /게시 [링크]
+`히어로니저` 역할만 사용 가능(역할 이름은 `POST_ROLE_NAME`로 변경). 일일 야구뉴스 채널(`NEWS_CHANNEL_ID`)에 링크를 올리고 `REACTION_EMOJIS` 반응을 답니다. 배포 시 커맨드가 자동 재등록됩니다.

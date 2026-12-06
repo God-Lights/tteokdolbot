@@ -16,7 +16,7 @@ h1{font-size:2.5rem;margin:.2em}p{color:#b5bac1}</style>
 <div><div style="font-size:4rem">🍡</div><h1>턱돌이봇</h1><p>JUST HEROES 디스코드 봇</p></div></html>`;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "GET") {
@@ -42,7 +42,7 @@ export default {
       if (i.type === 1) return json({ type: 1 }); // PING
       if (i.type === 2) {
         const cmd = commandMap.get(i.data.name);
-        if (cmd) return json(await cmd.handler(i, env));
+        if (cmd) return json(await cmd.handler(i, env, ctx));
         return json({ type: 4, data: { content: "알 수 없는 명령이에요.", flags: 64 } });
       }
       return new Response("unsupported", { status: 400 });
