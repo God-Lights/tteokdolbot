@@ -24,7 +24,7 @@ export async function runScoreboard(env, { fetchFn = fetch, now = new Date() } =
     // 종료된 경기의 메시지가 이미 최종 상태면 건드리지 않음
     if (found?.embeds[0].title?.includes("경기 종료")) continue;
 
-    const ls = g.statusCode === "BEFORE" || g.cancel ? null : await fetchLineScore(g.gameId, fetchFn);
+    const ls = g.state === "before" || g.state === "cancel" ? null : await fetchLineScore(g, fetchFn);
     const embed = render(g, ls, env.KBO_TEAM_CODE ?? "WO");
 
     if (!found) {

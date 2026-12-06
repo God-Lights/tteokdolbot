@@ -26,4 +26,4 @@ GitHub → Settings → Secrets and variables → Actions에 등록:
 ## 키움 경기 채널
 채널 `1579015347426562229`에 키움 경기당 메시지 1개를 만들고 매분(Cron) 편집합니다. 종료 시 스코어보드·최종 스코어·승패 투수만 남기고 더 이상 수정하지 않습니다.
 - 반응 이모지: `wrangler.toml`의 `REACTION_EMOJIS`(서버 커스텀 이모지 이름 또는 ID, 순서대로). 봇이 직접 달고, 배포 시 `scripts/setup-channel.mjs`가 @everyone의 "반응 추가" 권한을 거부해 기존 이모지 클릭만 가능하게 합니다(봇에 채널 권한 관리 필요).
-- 데이터: 네이버 스포츠 비공식 API(`src/kbo.js`). 구조가 바뀌면 이 파일만 수정.
+- 데이터: KBO 공식 사이트 게임센터 내부 JSON(`src/kbo.js`, 비공식·구조 변경 시 이 파일만 수정). 구조가 바뀌면 이 파일만 수정.
