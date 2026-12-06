@@ -21,7 +21,7 @@ export default {
 
     if (request.method === "GET") {
       if (url.pathname === "/health")
-        return json({ ok: true, publicKeyOk: /^[0-9a-f]{64}$/i.test((env.DISCORD_PUBLIC_KEY ?? "").trim()), botToken: !!env.DISCORD_BOT_TOKEN });
+        return json({ ok: true, publicKeyPrefix: (env.DISCORD_PUBLIC_KEY ?? "").trim().slice(0, 8), publicKeyOk: /^[0-9a-f]{64}$/i.test((env.DISCORD_PUBLIC_KEY ?? "").trim()), botToken: !!env.DISCORD_BOT_TOKEN });
       return new Response(page, { headers: { "content-type": "text/html;charset=utf-8" } });
     }
 
@@ -29,8 +29,15 @@ export default {
     if (request.method === "POST" && url.pathname === "/interactions") {
       const body = await request.text();
       if (!(await verifyDiscord(request, body, env.DISCORD_PUBLIC_KEY))) {
+        console.log("interactions: 서명 검증 실패", {
+          hasSig: !!request.headers.get("x-signature-ed25519"),
+          hasTs: !!request.headers.get("x-signature-timestamp"),
+          keyPrefix: (env.DISCORD_PUBLIC_KEY ?? "").trim().slice(0, 8),
+          ua: request.headers.get("user-agent"),
+        });
         return new Response("invalid signature", { status: 401 });
       }
+      console.log("interactions: 검증 통과");
       const i = JSON.parse(body);
       if (i.type === 1) return json({ type: 1 }); // PING
       if (i.type === 2) {

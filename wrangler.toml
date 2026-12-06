@@ -7,6 +7,9 @@ routes = [
   { pattern = "tteokdolbot.officialgl.com", custom_domain = true }
 ]
 
+[observability]
+enabled = true
+
 [triggers]
 crons = ["* * * * *"]
 
