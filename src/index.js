@@ -1,5 +1,6 @@
 import { verifyDiscord } from "./verify.js";
 import { commandMap } from "./commands.js";
+import { runScoreboard } from "./scheduled.js";
 
 const json = (obj, init) =>
   new Response(JSON.stringify(obj), {
@@ -40,5 +41,9 @@ export default {
     }
 
     return new Response("Not found", { status: 404 });
+  },
+  // Cron: 매분 키움 경기 상태 확인 → 메시지 생성/편집
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(runScoreboard(env));
   },
 };

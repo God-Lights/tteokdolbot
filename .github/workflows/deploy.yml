@@ -27,10 +27,18 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           secrets: |
             DISCORD_PUBLIC_KEY
+            DISCORD_BOT_TOKEN
         env:
           DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       # 슬래시 커맨드를 기본 서버에 등록
       - run: node scripts/register.mjs
+        env:
+          DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      # 키움 채널 권한 (봇에 채널 권한 관리 필요). 실패해도 배포는 유지.
+      - run: node scripts/setup-channel.mjs
+        continue-on-error: true
         env:
           DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
