@@ -20,5 +20,7 @@ DEFAULT_GUILD_ID = "1579007913945464993"
 # DISCORD_APPLICATION_ID, DISCORD_PUBLIC_KEY 는 `wrangler secret put` 으로 설정
 KIWOOM_CHANNEL_ID = "1579015347426562229"
 KBO_TEAM_CODE = "WO"
+# 일일 야구뉴스 채널 (봇 전용 쓰기)
+NEWS_CHANNEL_ID = "1579030313483370590"
 # 반응 이모지(순서대로): 커스텀 이모지 이름 또는 ID를 콤마로. 서버 이모지 이름에 맞게 수정.
 REACTION_EMOJIS = "heroes,happy,sad,angry,gloomy,soso"
