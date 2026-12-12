@@ -34,6 +34,15 @@ export const commands = [
     },
   },
   {
+    name: "whisper",
+    description: "혼잣말 - 채널에 남지 않고 나에게만 보여요",
+    options: [{ type: 3, name: "내용", description: "혼잣말 내용", required: true, max_length: 2000 }],
+    handler: (i) => {
+      const text = i.data.options?.find((o) => o.name === "내용")?.value ?? "";
+      return { type: 4, data: { content: text, flags: EPHEMERAL, allowed_mentions: { parse: [] } } };
+    },
+  },
+  {
     name: "서버정보",
     description: "이 서버 정보를 보여줘요",
     handler: (i) =>

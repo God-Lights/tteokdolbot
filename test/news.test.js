@@ -51,3 +51,12 @@ test("커맨드 등록 JSON에 링크 옵션", () => {
   assert.equal(c.options[0].name, "링크");
   assert.equal(c.options[0].required, true);
 });
+
+import { commandMap } from "../src/commands.js";
+test("/whisper: 나에게만 보이는 응답, 멘션 비활성", () => {
+  const r = commandMap.get("whisper").handler({ data: { options: [{ name: "내용", value: "@everyone 혼잣말" }] } });
+  assert.equal(r.type, 4);
+  assert.equal(r.data.flags, 64);
+  assert.equal(r.data.content, "@everyone 혼잣말");
+  assert.deepEqual(r.data.allowed_mentions, { parse: [] });
+});
