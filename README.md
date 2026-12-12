@@ -33,3 +33,6 @@ GitHub → Settings → Secrets and variables → Actions에 등록:
 
 ## /게시 [링크]
 `히어로니저` 역할만 사용 가능(역할 이름은 `POST_ROLE_NAME`로 변경). 일일 야구뉴스 채널(`NEWS_CHANNEL_ID`)에 링크를 올리고 `REACTION_EMOJIS` 반응을 답니다. 배포 시 커맨드가 자동 재등록됩니다.
+
+## /whisper [내용]
+혼잣말. 응답이 ephemeral(나에게만 보임)이라 채널에 남지 않고 다른 사람에게는 명령 사용 흔적도 보이지 않음. 내용은 서버에 저장·로깅하지 않음.
