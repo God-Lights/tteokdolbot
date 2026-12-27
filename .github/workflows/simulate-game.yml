@@ -23,7 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/simulate-game.mjs
+      - run: npm ci
+      - run: node --import ./src/node-register.mjs scripts/simulate-game.mjs
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           SIM_CHANNEL_ID: ${{ inputs.channel_id }}

@@ -8,9 +8,12 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "register": "node scripts/register.mjs",
-    "test": "node --test test/*.test.js"
+    "test": "node --import ./src/node-register.mjs --test test/*.test.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2"
   }
 }

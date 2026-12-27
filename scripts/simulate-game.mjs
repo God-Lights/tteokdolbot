@@ -26,7 +26,9 @@ function rawGame(f, state) {
     G_ID: f.gameId, SR_ID: 0, SEASON_ID: 2099, G_DT: kstDay(f.now), G_TM: kstHm(f.now + 3600e3),
     S_NM: "시뮬레이션 구장", AWAY_ID: "ZZ", HOME_ID: "WO", AWAY_NM: "가상팀", HOME_NM: "키움",
     CANCEL_SC_ID: "0", CANCEL_SC_NM: "정상경기", T_PIT_P_NM: "가상선발 ", B_PIT_P_NM: "키움선발 ",
-    W_PIT_P_NM: "", L_PIT_P_NM: "", SV_PIT_P_NM: "", OUT_CN: 1,
+    W_PIT_P_NM: "", L_PIT_P_NM: "", SV_PIT_P_NM: "", OUT_CN: f.k % 3,
+    // 초: 원정(T) 타자 vs 홈(B) 투수 / 말: 반대
+    T_P_NM: f.k % 2 ? `가상타자${f.inn}` : "가상투수", B_P_NM: f.k % 2 ? "키움투수" : `키움타자${f.inn}`,
   };
   if (state === "before") return { ...base, GAME_STATE_SC: "1", GAME_INN_NO: 0, GAME_TB_SC_NM: "초", T_SCORE_CN: "0", B_SCORE_CN: "0" };
   const live = { ...base, GAME_STATE_SC: "2", GAME_INN_NO: f.inn, GAME_TB_SC_NM: f.tb, T_SCORE_CN: String(sum(f.away)), B_SCORE_CN: String(sum(f.home)) };
@@ -66,6 +68,13 @@ export async function simulate({ env, fetchFn = fetch, delayMs = 10000, cleanup 
     const msg = await read();
     const e = msg?.embeds?.[0];
     const ok = !!e && expect.every((re) => re.test(`${e.title}\n${e.description}`));
+    if (e && state !== "before") {
+      const att = msg.attachments?.[0];
+      const bytes = att ? new Uint8Array(await (await fetchFn(att.url)).arrayBuffer()) : null;
+      const png = bytes && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes.length > 5000;
+      log(`${png ? "OK  " : "FAIL"}   스코어보드 이미지 첨부 (${bytes ? bytes.length : 0} bytes)`);
+      if (!png) throw new Error(`스코어보드 이미지 없음: ${label}`);
+    }
     log(`${ok ? "OK  " : "FAIL"} ${label}${e ? ` -> ${e.title}` : " -> 메시지 없음"}`);
     if (!ok) throw new Error(`검증 실패: ${label}\n${e ? e.title + "\n" + e.description : ""}`);
     await new Promise((r) => setTimeout(r, delayMs));
@@ -75,10 +84,10 @@ export async function simulate({ env, fetchFn = fetch, delayMs = 10000, cleanup 
     await step("경기 전", frame(0, { gameId, now }), "before", [/경기 전/, /가상선발 vs 키움선발|가상선발/]);
     for (const k of [1, 4, 7, 10, 13, 16, 17]) {
       const f = frame(k, { gameId, now });
-      await step(`진행 중 ${f.inn}회${f.tb}`, f, "live", [new RegExp(`${f.inn}회${f.tb}`), new RegExp(`가상팀 ${sum(f.away)} : ${sum(f.home)} 키움`)]);
+      await step(`진행 중 ${f.inn}회${f.tb}`, f, "live", [new RegExp(`${f.inn}회${f.tb}`), new RegExp(`가상팀 ${sum(f.away)} : ${sum(f.home)} 키움`), /\*\*문자중계\*\*/, /타자 /]);
     }
     const last = frame(17, { gameId, now });
-    await step("경기 종료", last, "final", [/경기 종료/, /가상팀 3 : 5 키움/, /승 키움구원/, /세 키움마무리/, /R {2}H {2}E {2}B/]);
+    await step("경기 종료", last, "final", [/경기 종료/, /가상팀 3 : 5 키움/, /승 키움구원/, /세 키움마무리/]);
 
     const before = { ...calls };
     await runScoreboard(env, { fetchFn: wrapped, now: new Date() });

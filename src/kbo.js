@@ -38,7 +38,10 @@ export function normalize(g, now = new Date()) {
     awayScore: Number(g.T_SCORE_CN ?? 0), homeScore: Number(g.B_SCORE_CN ?? 0),
     state, cancelReason: cancelled ? g.CANCEL_SC_NM : "",
     inning: g.GAME_INN_NO ? `${g.GAME_INN_NO}회${g.GAME_TB_SC_NM ?? ""}` : "",
-    outs: g.OUT_CN,
+    outs: Number(g.OUT_CN ?? 0),
+    // T_P_*: 원정 쪽 현재 선수, B_P_*: 홈 쪽 현재 선수 (초: 원정 타자 vs 홈 투수 / 말: 반대). 진행 중 응답은 비시즌이라 미검증.
+    batter: clean(g.GAME_TB_SC_NM === "말" ? g.B_P_NM : g.T_P_NM),
+    pitcher: clean(g.GAME_TB_SC_NM === "말" ? g.T_P_NM : g.B_P_NM),
     awayStarter: clean(g.T_PIT_P_NM), homeStarter: clean(g.B_PIT_P_NM),
     win: clean(g.W_PIT_P_NM), lose: clean(g.L_PIT_P_NM), save: clean(g.SV_PIT_P_NM),
   };
