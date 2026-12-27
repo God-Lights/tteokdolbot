@@ -1,6 +1,7 @@
 import { verifyDiscord } from "./verify.js";
 import { commandMap } from "./commands.js";
 import { runScoreboard } from "./scheduled.js";
+import { runNewsDigest, NEWS_CRON } from "./newsfeed.js";
 
 const json = (obj, init) =>
   new Response(JSON.stringify(obj), {
@@ -50,8 +51,9 @@ export default {
 
     return new Response("Not found", { status: 404 });
   },
-  // Cron: 매분 키움 경기 상태 확인 → 메시지 생성/편집
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runScoreboard(env));
+  // Cron: 매분 키움 경기 상태, KST 9/12/19시 KBO 뉴스
+  async scheduled(event, env, ctx) {
+    if (event.cron === NEWS_CRON) ctx.waitUntil(runNewsDigest(env, { now: new Date(event.scheduledTime) }));
+    else ctx.waitUntil(runScoreboard(env));
   },
 };
