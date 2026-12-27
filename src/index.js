@@ -1,6 +1,7 @@
 import { verifyDiscord } from "./verify.js";
 import { commandMap } from "./commands.js";
 import { runScoreboard } from "./scheduled.js";
+import { handleRoleButton } from "./roles.js";
 
 const json = (obj, init) =>
   new Response(JSON.stringify(obj), {
@@ -45,6 +46,7 @@ export default {
         if (cmd) return json(await cmd.handler(i, env, ctx));
         return json({ type: 4, data: { content: "알 수 없는 명령이에요.", flags: 64 } });
       }
+      if (i.type === 3 && i.data?.custom_id?.startsWith("fan:")) return json(handleRoleButton(i, env, ctx));
       return new Response("unsupported", { status: 400 });
     }
 

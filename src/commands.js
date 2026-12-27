@@ -1,4 +1,5 @@
 import { publishNews } from "./news.js";
+import { postRolePanel } from "./roles.js";
 
 // 슬래시 커맨드 정의 + 핸들러. 새 기능은 여기에 추가.
 const EPHEMERAL = 64;
@@ -34,6 +35,15 @@ export const commands = [
     },
   },
   {
+    name: "선택패널",
+    description: "히어로즈 팬 여부 선택 패널을 이 채널에 올려요 (서버 관리자 전용)",
+    default_member_permissions: "32", // MANAGE_GUILD
+    handler: (i, env, ctx) => {
+      ctx.waitUntil(postRolePanel(i, env));
+      return { type: 5, data: { flags: EPHEMERAL } };
+    },
+  },
+  {
     name: "whisper",
     description: "혼잣말 - 채널에 남지 않고 나에게만 보여요",
     options: [{ type: 3, name: "내용", description: "혼잣말 내용", required: true, max_length: 2000 }],
@@ -62,9 +72,10 @@ function commandsList() {
 }
 
 export const commandMap = new Map(commands.map((c) => [c.name, c]));
-export const commandJSON = commands.map(({ name, description, options }) => ({
+export const commandJSON = commands.map(({ name, description, options, default_member_permissions }) => ({
   name,
   description,
   type: 1,
   ...(options && { options }),
+  ...(default_member_permissions && { default_member_permissions }),
 }));
