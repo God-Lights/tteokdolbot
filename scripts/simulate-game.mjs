@@ -73,7 +73,7 @@ export async function simulate({ env, fetchFn = fetch, delayMs = 10000, cleanup 
       const bytes = att ? new Uint8Array(await (await fetchFn(att.url)).arrayBuffer()) : null;
       const png = bytes && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes.length > 5000;
       log(`${png ? "OK  " : "FAIL"}   스코어보드 이미지 첨부 (${bytes ? bytes.length : 0} bytes)`);
-      if (!png) throw new Error(`스코어보드 이미지 없음: ${label}`);
+      if (!png) throw new Error(`스코어보드 이미지 없음: ${label}\n${JSON.stringify({ title: e.title, image: e.image, attachments: msg.attachments, calls })}`);
     }
     log(`${ok ? "OK  " : "FAIL"} ${label}${e ? ` -> ${e.title}` : " -> 메시지 없음"}`);
     if (!ok) throw new Error(`검증 실패: ${label}\n${e ? e.title + "\n" + e.description : ""}`);
