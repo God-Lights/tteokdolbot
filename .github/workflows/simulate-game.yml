@@ -1,0 +1,31 @@
+name: Simulate game
+
+# 가짜 경기 데이터로 경기 전 -> 진행 -> 종료 흐름을 실제 디스코드 채널에서 검증
+on:
+  workflow_dispatch:
+    inputs:
+      channel_id:
+        description: "시뮬레이션 메시지를 올릴 채널 ID (테스트 채널 권장)"
+        required: true
+      delay_sec:
+        description: "단계 사이 대기(초)"
+        default: "10"
+      cleanup:
+        description: "끝나면 시뮬레이션 메시지 삭제"
+        type: boolean
+        default: true
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/simulate-game.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          SIM_CHANNEL_ID: ${{ inputs.channel_id }}
+          SIM_DELAY_SEC: ${{ inputs.delay_sec }}
+          SIM_CLEANUP: ${{ inputs.cleanup }}

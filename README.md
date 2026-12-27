@@ -44,3 +44,6 @@ GitHub → Settings → Secrets and variables → Actions에 등록:
 
 ## 경기 진행 검증 기록
 2025 시즌 전 경기 조회로 확인: `GAME_STATE_SC` 3 = 종료, 4 = 취소(`CANCEL_SC_ID` 1 우천취소 / 6 그라운드사정 / 99 기타). 경기 전·진행 중 코드는 비시즌이라 관측하지 못해, 시작 시각과 이닝·점수 유무로 판정한다. 시즌 첫 경기 날 실제 진행 중 응답을 확인해야 한다(`test/lifecycle.test.js`가 경기 전 → 진행 → 종료 흐름을 시뮬레이션).
+
+## 가짜 경기 시뮬레이션 (Actions > Simulate game)
+가짜 경기 데이터(경기 전 → 1~9회 진행 → 종료)로 실제 봇 코드를 돌려 지정한 디스코드 채널에서 메시지가 만들어지고 편집되고 마무리되는지 검증한다. KBO 호출만 가짜이고 디스코드 호출·이모지는 실제. 입력: `channel_id`(테스트 채널 권장), `delay_sec`, `cleanup`(끝나면 메시지 삭제). 단계별 결과가 로그에 OK/FAIL로 남고 하나라도 실패하면 워크플로가 실패한다. 로컬: `DISCORD_BOT_TOKEN=... SIM_CHANNEL_ID=... node scripts/simulate-game.mjs`.
