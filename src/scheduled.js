@@ -2,23 +2,20 @@ import { fetchTeamGames, fetchLineScore, kstDate } from "./kbo.js";
 import { render, footerOf } from "./render.js";
 import { discord } from "./discord.js";
 
-// 이모지: REACTION_EMOJIS = 커스텀 이모지 이름/ID 또는 유니코드 이모지 목록(콤마). 커스텀은 반응 형식(name:id)으로 변환.
+// 이모지: REACTION_EMOJIS = 이름 또는 ID 목록(콤마). 길드 커스텀 이모지에서 찾아 반응 형식(name:id)으로 변환.
 export async function resolveReactions(dc, guildId, spec) {
-  const wanted = spec.split(",").map((x) => x.trim()).filter(Boolean);
+  const wanted = spec.split(",").map((s) => s.trim()).filter(Boolean);
   const all = await dc.emojis(guildId);
   return wanted
-    .map((w) => {
-      const custom = all.find((e) => e.id === w || e.name === w);
-      if (custom) return `${custom.name}:${custom.id}`;
-      return /\p{Extended_Pictographic}/u.test(w) ? w : null; // 유니코드 이모지는 그대로
-    })
-    .filter(Boolean);
+    .map((w) => all.find((e) => e.id === w || e.name === w))
+    .filter(Boolean)
+    .map((e) => `${e.name}:${e.id}`);
 }
 
 export async function runScoreboard(env, { fetchFn = fetch, now = new Date() } = {}) {
   const dc = discord(env.DISCORD_BOT_TOKEN, fetchFn);
   const ch = env.KIWOOM_CHANNEL_ID;
-  const games = await fetchTeamGames(env.KBO_TEAM_CODE ?? "WO", kstDate(now), fetchFn);
+  const games = await fetchTeamGames(env.KBO_TEAM_CODE ?? "WO", kstDate(now), fetchFn, now);
   if (!games.length) return;
 
   const recent = await dc.messages(ch);

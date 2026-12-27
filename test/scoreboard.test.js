@@ -19,7 +19,7 @@ test("정규화: 종료 경기", () => {
 
 test("정규화: 취소·경기 전·진행 중", () => {
   assert.equal(normalize({ ...raw, CANCEL_SC_ID: "1", CANCEL_SC_NM: "우천취소" }).state, "cancel");
-  assert.equal(normalize({ ...raw, GAME_STATE_SC: "1" }).state, "before");
+  assert.equal(normalize({ ...raw, GAME_STATE_SC: "1", GAME_INN_NO: 0, T_SCORE_CN: "0", B_SCORE_CN: "0" }, new Date("2025-06-01T12:00:00+09:00")).state, "before");
   const live = normalize({ ...raw, GAME_STATE_SC: "2" });
   assert.equal(live.state, "live");
   assert.equal(live.inning, "9회초");
@@ -83,10 +83,4 @@ test("진행 중 메시지는 편집, 종료 메시지는 건드리지 않음", 
   r = fakeKbo(list, [done]);
   await runScoreboard(env, { fetchFn: r.fn, now });
   assert.ok(!r.calls.some(([m, u]) => u.includes("discord.com") && (m === "PATCH" || m === "POST")));
-});
-
-import { resolveReactions } from "../src/scheduled.js";
-test("이모지 해석: 커스텀(heroes)은 name:id, 유니코드는 그대로, 모르는 이름은 제외", async () => {
-  const dc = { emojis: async () => [{ name: "heroes", id: "7" }] };
-  assert.deepEqual(await resolveReactions(dc, "g", "heroes,👍,👎,nope"), ["heroes:7", "👍", "👎"]);
 });

@@ -17,10 +17,19 @@ async function post(path, params, fetchFn) {
   return r.json();
 }
 
-// GAME_STATE_SC: 1 경기 전, 2 진행 중, 3 종료 (CANCEL_SC_ID != "0" 이면 취소/우천 등)
-export function normalize(g) {
-  const cancelled = String(g.CANCEL_SC_ID ?? "0") !== "0";
-  const state = cancelled ? "cancel" : { 1: "before", 3: "final" }[g.GAME_STATE_SC] ?? "live";
+// 실제 응답으로 확인된 값(2025 시즌 전수 조사): GAME_STATE_SC 3 = 종료, 4 = 취소(CANCEL_SC_ID != "0": 1 우천취소, 6 그라운드사정, 99 기타).
+// 경기 전/진행 중 값은 비시즌이라 관측 못 함 → 상태 코드에 의존하지 않고 "시작 시각 + 이닝/점수 존재 여부"로 판정.
+export function normalize(g, now = new Date()) {
+  const cancelled = String(g.CANCEL_SC_ID ?? "0") !== "0" || String(g.GAME_STATE_SC) === "4";
+  const started = Number(g.GAME_INN_NO) > 0 || Number(g.T_SCORE_CN ?? 0) + Number(g.B_SCORE_CN ?? 0) > 0;
+  const startAt = Date.parse(`${String(g.G_DT).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3")}T${g.G_TM}:00+09:00`);
+  const state = cancelled
+    ? "cancel"
+    : String(g.GAME_STATE_SC) === "3"
+      ? "final"
+      : started || !(now.getTime() < startAt)
+        ? "live"
+        : "before";
   const clean = (s) => (s ?? "").trim();
   return {
     gameId: g.G_ID, srId: g.SR_ID, seasonId: g.SEASON_ID,
@@ -35,9 +44,9 @@ export function normalize(g) {
   };
 }
 
-export async function fetchTeamGames(teamId, date, fetchFn = fetch) {
+export async function fetchTeamGames(teamId, date, fetchFn = fetch, now = new Date()) {
   const j = await post("/ws/Main.asmx/GetKboGameList", { leId: 1, srId: "0,1,3,4,5,7,9", date }, fetchFn);
-  return (j.game ?? []).map(normalize).filter((g) => g.homeId === teamId || g.awayId === teamId);
+  return (j.game ?? []).map((g) => normalize(g, now)).filter((g) => g.homeId === teamId || g.awayId === teamId);
 }
 
 // 이닝별 점수 + R/H/E/B. 실패하면 null. 행 순서: [원정, 홈]
