@@ -7,6 +7,12 @@ routes = [
   { pattern = "tteokdolbot.officialgl.com", custom_domain = true }
 ]
 
+# 스코어보드 이미지용 폰트(.ttf)를 ArrayBuffer로 import (wasm은 기본 규칙)
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true
+
 [observability]
 enabled = true
 
@@ -23,5 +29,5 @@ KIWOOM_CHANNEL_ID = "1579015347426562229"
 KBO_TEAM_CODE = "WO"
 # 일일 야구뉴스 채널 (봇 전용 쓰기)
 NEWS_CHANNEL_ID = "1579030313483370590"
-# 반응 이모지(순서대로): 커스텀 이모지 이름 또는 ID를 콤마로. 서버 이모지 이름에 맞게 수정.
-REACTION_EMOJIS = "heroes,happy,sad,angry,gloomy,soso"
+# 반응 이모지(순서대로, 콤마): 서버 커스텀 이모지 이름/ID 또는 유니코드 이모지
+REACTION_EMOJIS = "heroes,👍,👎"

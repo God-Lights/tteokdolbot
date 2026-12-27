@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { normalize } from "../src/kbo.js";
 import { render } from "../src/render.js";
 import { runScoreboard } from "../src/scheduled.js";
+import { bodyOf } from "./helpers.js";
 
 const fx = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}`, import.meta.url), "utf8"));
 const raw = fx("game-list.json").game.find((g) => g.G_ID === "20250601OBWO0"); // 실제 종료 경기 응답
@@ -41,11 +42,11 @@ function sim() {
     if (u.includes("/emojis")) return ok([]);
     if (u.includes("/messages?")) return ok([...channel].reverse());
     if (m === "POST" && u.endsWith("/channels/c/messages")) {
-      const msg = { id: String(channel.length + 1), author: { bot: true }, embeds: JSON.parse(init.body).embeds };
+      const b = bodyOf(init); const msg = { id: String(channel.length + 1), author: { bot: true }, embeds: b.embeds, png: b.file ? b.file.size : 0 };
       channel.push(msg); log.push("POST"); return ok(msg);
     }
     if (m === "PATCH") {
-      channel.find((x) => u.endsWith(`/messages/${x.id}`)).embeds = JSON.parse(init.body).embeds; log.push("PATCH"); return ok({});
+      const b = bodyOf(init); const t = channel.find((x) => u.endsWith(`/messages/${x.id}`)); t.embeds = b.embeds; t.png = b.file ? b.file.size : t.png; log.push("PATCH"); return ok({});
     }
     return new Response(null, { status: 204 });
   };
@@ -71,12 +72,20 @@ test("경기 진행 시뮬레이션: 경기 전 게시 -> 진행 중 편집 -> �
 
   s.set({ ...base, GAME_STATE_SC: "2", GAME_INN_NO: 7, GAME_TB_SC_NM: "말", T_SCORE_CN: "2", B_SCORE_CN: "3" }); await run("16:10");
   assert.match(s.channel[0].embeds[0].title, /7회말/);
+  const live = s.channel[0].embeds[0].description;
+  assert.match(live, /\*\*문자중계\*\*/);
+  assert.match(live, /- \[7회말\] 키움 공격 시작/); // 문자중계 줄 누적
+  assert.match(live, /- \[3회초\]/); // 이전 회차 기록 유지
+  assert.equal(s.channel[0].embeds[0].image.url, "attachment://scoreboard.png");
 
   s.set(raw); await run("16:45");
   const done = s.channel[0].embeds[0];
   assert.match(done.title, /경기 종료/);
   assert.match(done.description, /승 알칸타라/);
-  assert.match(done.description, /R {2}H {2}E {2}B/);
+  assert.equal(done.image.url, "attachment://scoreboard.png"); // 텍스트 표 대신 스코어보드 이미지
+  assert.ok(s.channel[0].png > 5000);
+  assert.ok(!done.description.includes("```"));
+  assert.ok(!done.description.includes("문자중계")); // 종료 후엔 스코어보드와 결과만
 
   const before = s.log.length;
   await run("16:46"); await run("17:30");

@@ -1,3 +1,4 @@
+import { liveText } from "./relay.js";
 // 정규화된 경기 → 디스코드 임베드. footer의 `game:<id>`로 기존 메시지를 찾는다.
 const COLOR = { before: 0x95a5a6, live: 0xf5a623, win: 0x2ecc71, lose: 0xe74c3c, draw: 0x3498db, cancel: 0x7f8c8d };
 export const footerOf = (gameId) => `game:${gameId}`;
@@ -20,7 +21,7 @@ export function lineScoreTable(g, ls) {
   return "```\n" + [head, row(g.awayName, "away"), row(g.homeName, "home")].join("\n") + "\n```";
 }
 
-export function render(g, ls, teamId = "WO") {
+export function render(g, ls, teamId = "WO", { hasImage = false, prevDescription = "" } = {}) {
   const title = `${g.awayName} vs ${g.homeName}`;
   const base = { footer: { text: footerOf(g.gameId) } };
   const place = g.stadium ? ` · ${g.stadium}` : "";
@@ -40,14 +41,14 @@ export function render(g, ls, teamId = "WO") {
     return {
       ...base,
       title: `🍡 경기 종료 — ${title}`,
-      description: [score + place, lineScoreTable(g, ls), pit].filter(Boolean).join("\n"),
+      description: [score + place, hasImage ? null : lineScoreTable(g, ls), pit].filter(Boolean).join("\n"),
       color,
     };
   }
   return {
     ...base,
     title: `🍡 ${title} — ${g.inning || "진행 중"}`,
-    description: [score + place, lineScoreTable(g, ls)].filter(Boolean).join("\n"),
+    description: [liveText(g, prevDescription) + place, hasImage ? null : lineScoreTable(g, ls)].filter(Boolean).join("\n"),
     color: COLOR.live,
   };
 }
