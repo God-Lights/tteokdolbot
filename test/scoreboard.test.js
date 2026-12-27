@@ -84,3 +84,9 @@ test("진행 중 메시지는 편집, 종료 메시지는 건드리지 않음", 
   await runScoreboard(env, { fetchFn: r.fn, now });
   assert.ok(!r.calls.some(([m, u]) => u.includes("discord.com") && (m === "PATCH" || m === "POST")));
 });
+
+import { resolveReactions } from "../src/scheduled.js";
+test("이모지 해석: 커스텀(heroes)은 name:id, 유니코드는 그대로, 모르는 이름은 제외", async () => {
+  const dc = { emojis: async () => [{ name: "heroes", id: "7" }] };
+  assert.deepEqual(await resolveReactions(dc, "g", "heroes,👍,👎,nope"), ["heroes:7", "👍", "👎"]);
+});
