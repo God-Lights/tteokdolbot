@@ -22,8 +22,6 @@ export function discord(token, fetchFn = fetch) {
     emojis: (guild) => call("GET", `/guilds/${guild}/emojis`),
     react: (ch, id, emoji) => call("PUT", `/channels/${ch}/messages/${id}/reactions/${encodeURIComponent(emoji)}/@me`),
     send: (ch, body) => call("POST", `/channels/${ch}/messages`, { allowed_mentions: { parse: [] }, ...body }),
-    addRole: (guild, user, role) => call("PUT", `/guilds/${guild}/members/${user}/roles/${role}`),
-    removeRole: (guild, user, role) => call("DELETE", `/guilds/${guild}/members/${user}/roles/${role}`),
     roles: (guild) => call("GET", `/guilds/${guild}/roles`),
     editOriginal: (app, token, content) =>
       call("PATCH", `/webhooks/${app}/${token}/messages/@original`, { content, allowed_mentions: { parse: [] } }),

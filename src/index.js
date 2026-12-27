@@ -1,7 +1,7 @@
 import { verifyDiscord } from "./verify.js";
 import { commandMap } from "./commands.js";
 import { runScoreboard } from "./scheduled.js";
-import { handleRoleButton } from "./roles.js";
+import { runNewsDigest, NEWS_CRON } from "./newsfeed.js";
 
 const json = (obj, init) =>
   new Response(JSON.stringify(obj), {
@@ -46,14 +46,14 @@ export default {
         if (cmd) return json(await cmd.handler(i, env, ctx));
         return json({ type: 4, data: { content: "알 수 없는 명령이에요.", flags: 64 } });
       }
-      if (i.type === 3 && i.data?.custom_id?.startsWith("fan:")) return json(handleRoleButton(i, env, ctx));
       return new Response("unsupported", { status: 400 });
     }
 
     return new Response("Not found", { status: 404 });
   },
-  // Cron: 매분 키움 경기 상태 확인 → 메시지 생성/편집
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runScoreboard(env));
+  // Cron: 매분 키움 경기 상태, KST 9/12/19시 KBO 뉴스
+  async scheduled(event, env, ctx) {
+    if (event.cron === NEWS_CRON) ctx.waitUntil(runNewsDigest(env, { now: new Date(event.scheduledTime) }));
+    else ctx.waitUntil(runScoreboard(env));
   },
 };
