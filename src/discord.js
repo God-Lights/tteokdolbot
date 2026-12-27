@@ -19,6 +19,7 @@ export function discord(token, fetchFn = fetch) {
     messages: (ch, limit = 30) => call("GET", `/channels/${ch}/messages?limit=${limit}`),
     post: (ch, embed) => call("POST", `/channels/${ch}/messages`, { embeds: [embed], allowed_mentions: { parse: [] } }),
     edit: (ch, id, embed) => call("PATCH", `/channels/${ch}/messages/${id}`, { embeds: [embed] }),
+    delete: (ch, id) => call("DELETE", `/channels/${ch}/messages/${id}`),
     emojis: (guild) => call("GET", `/guilds/${guild}/emojis`),
     react: (ch, id, emoji) => call("PUT", `/channels/${ch}/messages/${id}/reactions/${encodeURIComponent(emoji)}/@me`),
     send: (ch, body) => call("POST", `/channels/${ch}/messages`, { allowed_mentions: { parse: [] }, ...body }),

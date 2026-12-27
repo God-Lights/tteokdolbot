@@ -15,7 +15,7 @@ export async function resolveReactions(dc, guildId, spec) {
 export async function runScoreboard(env, { fetchFn = fetch, now = new Date() } = {}) {
   const dc = discord(env.DISCORD_BOT_TOKEN, fetchFn);
   const ch = env.KIWOOM_CHANNEL_ID;
-  const games = await fetchTeamGames(env.KBO_TEAM_CODE ?? "WO", kstDate(now), fetchFn);
+  const games = await fetchTeamGames(env.KBO_TEAM_CODE ?? "WO", kstDate(now), fetchFn, now);
   if (!games.length) return;
 
   const recent = await dc.messages(ch);

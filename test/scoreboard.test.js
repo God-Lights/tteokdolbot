@@ -19,7 +19,7 @@ test("정규화: 종료 경기", () => {
 
 test("정규화: 취소·경기 전·진행 중", () => {
   assert.equal(normalize({ ...raw, CANCEL_SC_ID: "1", CANCEL_SC_NM: "우천취소" }).state, "cancel");
-  assert.equal(normalize({ ...raw, GAME_STATE_SC: "1" }).state, "before");
+  assert.equal(normalize({ ...raw, GAME_STATE_SC: "1", GAME_INN_NO: 0, T_SCORE_CN: "0", B_SCORE_CN: "0" }, new Date("2025-06-01T12:00:00+09:00")).state, "before");
   const live = normalize({ ...raw, GAME_STATE_SC: "2" });
   assert.equal(live.state, "live");
   assert.equal(live.inning, "9회초");

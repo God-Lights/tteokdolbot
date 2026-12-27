@@ -41,3 +41,9 @@ GitHub → Settings → Secrets and variables → Actions에 등록:
 매일 KST 09:00 / 12:00 / 19:00(Cron `0 0,3,10 * * *`, UTC)에 구글 뉴스 RSS(키 불필요)에서 "키움 히어로즈"(최대 3건)와 "KBO"(최대 5건) 최근 24시간 기사를 모아 요약 임베드 1개로 게시하고 `REACTION_EMOJIS` 반응을 단다. 채널의 최근 봇 게시물과 비교해 이미 올린 기사·같은 제목은 제외하고, 새 기사가 없으면 게시하지 않는다.
 - 네이버는 검색 API 키, 다음은 공식 API가 없어 현재는 구글 뉴스만 사용. 소스는 `src/newsfeed.js`의 `SECTIONS`/`fetchNews`에서 추가.
 - 수동 게시는 `/게시 [링크]` 그대로 사용 가능.
+
+## 경기 진행 검증 기록
+2025 시즌 전 경기 조회로 확인: `GAME_STATE_SC` 3 = 종료, 4 = 취소(`CANCEL_SC_ID` 1 우천취소 / 6 그라운드사정 / 99 기타). 경기 전·진행 중 코드는 비시즌이라 관측하지 못해, 시작 시각과 이닝·점수 유무로 판정한다. 시즌 첫 경기 날 실제 진행 중 응답을 확인해야 한다(`test/lifecycle.test.js`가 경기 전 → 진행 → 종료 흐름을 시뮬레이션).
+
+## 가짜 경기 시뮬레이션 (Actions > Simulate game)
+가짜 경기 데이터(경기 전 → 1~9회 진행 → 종료)로 실제 봇 코드를 돌려 지정한 디스코드 채널에서 메시지가 만들어지고 편집되고 마무리되는지 검증한다. KBO 호출만 가짜이고 디스코드 호출·이모지는 실제. 입력: `channel_id`(테스트 채널 권장), `delay_sec`, `cleanup`(끝나면 메시지 삭제). 단계별 결과가 로그에 OK/FAIL로 남고 하나라도 실패하면 워크플로가 실패한다. 로컬: `DISCORD_BOT_TOKEN=... SIM_CHANNEL_ID=... node scripts/simulate-game.mjs`.
